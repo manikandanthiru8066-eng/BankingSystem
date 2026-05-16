@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SimpleBank — Secure Banking</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="auth-page">
+
+    <!-- Animated background grid -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <header class="site-header">
+        <div class="logo">
+            <span class="logo-icon">⬡</span>
+            <span class="logo-text">SimpleBank</span>
+        </div>
+        <nav>
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="register.html" class="nav-link">Open Account</a>
+        </nav>
+    </header>
+
+    <main class="auth-main">
+        <section class="hero-section">
+            <div class="hero-badge">Java Full Stack Project</div>
+            <h1 class="hero-title">Banking<br /><span class="accent">Simplified.</span></h1>
+            <p class="hero-sub">Secure accounts, instant transfers, real-time history.<br />Built with Spring Boot + MySQL.</p>
+            <div class="hero-actions">
+                <a href="register.html" class="btn btn-primary">Open Account</a>
+                <a href="#login-section" class="btn btn-outline">Login</a>
+            </div>
+            <div class="tech-stack">
+                <span class="tech-badge">Java 17</span>
+                <span class="tech-badge">Spring Boot</span>
+                <span class="tech-badge">MySQL</span>
+                <span class="tech-badge">REST API</span>
+                <span class="tech-badge">BCrypt</span>
+            </div>
+        </section>
+
+        <!-- Login Card -->
+        <section class="card login-card" id="login-section">
+            <div class="card-header">
+                <h2>Account Login</h2>
+                <p>Enter your credentials to access your account</p>
+            </div>
+
+            <div id="login-alert" class="alert hidden"></div>
+
+            <div class="form-group">
+                <label for="acc-num">Account Number</label>
+                <input type="number" id="acc-num" placeholder="e.g. 1001" class="input-field" />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Your password" class="input-field" />
+            </div>
+
+            <button class="btn btn-primary btn-full" onclick="handleLogin()">
+                <span class="btn-text">Login to Account</span>
+                <span class="btn-loader hidden">...</span>
+            </button>
+
+            <p class="card-footer-text">
+                New here? <a href="register.html" class="link">Open a free account →</a>
+            </p>
+        </section>
+    </main>
+
+    <!-- Features section -->
+    <section class="features-section">
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>BCrypt Security</h3>
+            <p>Passwords hashed with industry-standard BCrypt. Your credentials are never stored in plain text.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Instant Transfers</h3>
+            <p>Transfer funds between accounts in real time with full transaction logging.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🗃️</div>
+            <h3>MySQL Persistence</h3>
+            <p>All data stored in a relational database with proper foreign keys and constraints.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Transaction History</h3>
+            <p>Complete ledger of every deposit, withdrawal, and transfer with timestamps.</p>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <p>Simple Banking System &mdash; Java Full Stack Demo &bull; Spring Boot + MySQL + Vanilla JS</p>
+        <p class="footer-sub">Built for Cognizant Java Fullstack Internship Application</p>
+    </footer>
+
+    <script src="api.js"></script>
+    <script>
+        async function handleLogin() {
+            const accNum = document.getElementById('acc-num').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!accNum || !password) {
+                showAlert('login-alert', 'Please fill in all fields.', 'error');
+                return;
+            }
+
+            try {
+                const result = await API.login(parseInt(accNum), password);
+                if (result.success) {
+                    // Store session data in sessionStorage
+                    sessionStorage.setItem('accountNumber', result.accountNumber);
+                    sessionStorage.setItem('holderName', result.holderName);
+                    sessionStorage.setItem('balance', result.balance);
+                    showAlert('login-alert', 'Login successful! Redirecting...', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 800);
+                } else {
+                    showAlert('login-alert', result.message, 'error');
+                }
+            } catch (err) {
+                showAlert('login-alert', 'Connection error. Is the server running?', 'error');
+            }
+        }
+
+        function showAlert(id, message, type) {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.className = `alert ${type}`;
+        }
+
+        // Allow Enter key to submit login
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open Account — SimpleBank</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="auth-page">
+
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <header class="site-header">
+        <div class="logo">
+            <a href="index.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px;">
+                <span class="logo-icon">⬡</span>
+                <span class="logo-text">SimpleBank</span>
+            </a>
+        </div>
+        <nav>
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="register.html" class="nav-link active">Open Account</a>
+        </nav>
+    </header>
+
+    <main class="auth-main register-main">
+        <section class="card register-card">
+            <div class="card-header">
+                <h2>Open a New Account</h2>
+                <p>Create your account in seconds. Minimum deposit: Rs.500</p>
+            </div>
+
+            <div id="reg-alert" class="alert hidden"></div>
+
+            <!-- Success panel (hidden until account is created) -->
+            <div id="success-panel" class="success-panel hidden">
+                <div class="success-icon">✓</div>
+                <h3>Account Created!</h3>
+                <p>Your account number is:</p>
+                <div class="account-number-display" id="new-acc-num">—</div>
+                <p class="important-note">⚠ Please save this number. You need it to login.</p>
+                <a href="index.html" class="btn btn-primary btn-full">Go to Login</a>
+            </div>
+
+            <!-- Registration form -->
+            <div id="reg-form">
+                <div class="form-group">
+                    <label for="holder-name">Full Name</label>
+                    <input type="text" id="holder-name" placeholder="e.g. Manikandan T" class="input-field" />
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-password">Set Password</label>
+                    <input type="password" id="reg-password" placeholder="Choose a strong password" class="input-field" />
+                    <small class="field-hint">Min. 6 characters. Stored securely with BCrypt.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" placeholder="Repeat your password" class="input-field" />
+                </div>
+
+                <div class="form-group">
+                    <label for="initial-deposit">Initial Deposit (Rs.)</label>
+                    <input type="number" id="initial-deposit" placeholder="Minimum Rs.500" class="input-field" min="500" />
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="handleRegister()">
+                    Open My Account
+                </button>
+
+                <p class="card-footer-text">
+                    Already have an account? <a href="index.html" class="link">Login →</a>
+                </p>
+            </div>
+        </section>
+
+        <!-- Info panel beside the form -->
+        <section class="info-panel">
+            <h3>What happens when you register?</h3>
+            <ul class="info-list">
+                <li>
+                    <span class="step-num">1</span>
+                    <div>
+                        <strong>Account Created</strong>
+                        <p>Spring Boot saves your details to MySQL via JPA/Hibernate.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-num">2</span>
+                    <div>
+                        <strong>Password Hashed</strong>
+                        <p>Your password is hashed using BCrypt before being stored — never plain text.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-num">3</span>
+                    <div>
+                        <strong>Opening Transaction Recorded</strong>
+                        <p>Initial deposit is saved as your first transaction in the transactions table.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="step-num">4</span>
+                    <div>
+                        <strong>Account Number Assigned</strong>
+                        <p>MySQL auto-increments your unique account number. Use it to log in.</p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        async function handleRegister() {
+            const name = document.getElementById('holder-name').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const confirmPwd = document.getElementById('confirm-password').value.trim();
+            const deposit = parseFloat(document.getElementById('initial-deposit').value);
+
+            if (!name || !password || !confirmPwd || isNaN(deposit)) {
+                showAlert('reg-alert', 'Please fill in all fields.', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showAlert('reg-alert', 'Password must be at least 6 characters.', 'error');
+                return;
+            }
+            if (password !== confirmPwd) {
+                showAlert('reg-alert', 'Passwords do not match.', 'error');
+                return;
+            }
+            if (deposit < 500) {
+                showAlert('reg-alert', 'Minimum initial deposit is Rs.500.', 'error');
+                return;
+            }
+
+            try {
+                const result = await API.createAccount(name, password, deposit);
+                if (result.success) {
+                    document.getElementById('new-acc-num').textContent = result.accountNumber;
+                    document.getElementById('reg-form').classList.add('hidden');
+                    document.getElementById('success-panel').classList.remove('hidden');
+                    document.getElementById('reg-alert').className = 'alert hidden';
+                } else {
+                    showAlert('reg-alert', result.message, 'error');
+                }
+            } catch (err) {
+                showAlert('reg-alert', 'Connection error. Is the server running?', 'error');
+            }
+        }
+
+        function showAlert(id, message, type) {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.className = `alert ${type}`;
+        }
+    </script>
+</body>
+</html>
